@@ -25,18 +25,20 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
+          proof="$RUNNER_TEMP/proof"
+          git worktree add -B timestamps "$proof" origin/timestamps
           if [[ -z "$TAG" ]]; then
             tools/timestamp.sh HEAD "$RUNNER_TEMP/test"
             sha256sum --check --quiet "$RUNNER_TEMP/test/SHA256SUMS"
+            git -C "$proof" push --dry-run origin HEAD:refs/heads/timestamps
             exit 0
           fi
           git check-ref-format "refs/tags/$TAG"
           id=$(gh release view --repo "$GITHUB_REPOSITORY" --json databaseId,isDraft,isImmutable \
             --jq 'select(.isDraft == false and .isImmutable == true) | .databaseId' -- "$TAG")
           [[ $id =~ ^[0-9]+$ ]]
-          proof="$RUNNER_TEMP/proof"
-          git worktree add -B timestamps "$proof" origin/timestamps
           tools/timestamp.sh "refs/tags/$TAG" "$proof/releases/$id"
+          echo "[FreeTSA receipt](https://github.com/$GITHUB_REPOSITORY/tree/timestamps/releases/$id)" >> "$GITHUB_STEP_SUMMARY"
           cd "$proof"
           git add "releases/$id/SHA256SUMS" "releases/$id/timestamp.tsr"
           git diff --cached --quiet && exit 0
