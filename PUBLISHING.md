@@ -24,11 +24,11 @@ gh release verify 2026-12-28.1 --repo LostPatrol/research
 tools/publish.sh 2026-12-28.1 "填写本版更新说明和前一版链接"
 ```
 
-脚本核对本地与线上版本，申请并验证时间戳，将 `SHA256SUMS` 与 `timestamp.tsr` 作为附件一并发布。申请或校验失败时停止发布。加上 `--check` 可只走检查流程。直接从网页发布时，GitHub 自动生成签名证明，网页不会调用本地脚本。
+脚本核对本地与线上版本，申请并验证时间戳，将 `SHA256SUMS` 与 `timestamp.tsr` 作为附件一并发布。申请或校验失败时停止发布。加上 `--check` 可只走检查流程。直接从网页发布时，GitHub 自动生成签名证明。另有 [Actions 工作流](https://github.com/LostPatrol/research/actions/workflows/timestamp.yml) 在发布后获取 FreeTSA 时间戳，将清单和回执保存在 [timestamps 分支](https://github.com/LostPatrol/research/tree/timestamps) 的 `releases/<发布 ID>/` 目录。发布 ID 可用 `gh release view 2026-12-28.1 --json databaseId --jq .databaseId` 查询。若独立时间戳服务暂不可用，可以在工作流页面选择 Run workflow 并填写已发布标签补签。补签时间以实际签发时间为准。
 
 ## 核验独立时间戳
 
-在对应版本的干净工作副本根目录运行以下命令。下载回执后，先核验签名与清单，再核对实际文件，最后查看签发时间。
+在对应版本的干净工作副本根目录运行以下命令。示例适用于命令行发布附带的回执。网页版发布时，从上面的回执目录下载两个文件，并把 `proof` 指向该目录，跳过 `gh release download`。下载回执后，先核验签名与清单，再核对实际文件，最后查看签发时间。
 
 ```sh
 proof=$(mktemp -d)
