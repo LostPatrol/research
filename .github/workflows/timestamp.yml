@@ -1,0 +1,49 @@
+name: Timestamp published research
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Published release tag to retry (leave blank for a dry run)
+        required: false
+        type: string
+permissions:
+  contents: write
+jobs:
+  timestamp:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Verify the published version and save the FreeTSA receipt
+        env:
+          TAG: ${{ github.event.release.tag_name || inputs.tag }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$TAG" ]]; then
+            tools/timestamp.sh HEAD "$RUNNER_TEMP/test"
+            sha256sum --check --quiet "$RUNNER_TEMP/test/SHA256SUMS"
+            exit 0
+          fi
+          git check-ref-format "refs/tags/$TAG"
+          id=$(gh release view --repo "$GITHUB_REPOSITORY" --json databaseId,isDraft,isImmutable \
+            --jq 'select(.isDraft == false and .isImmutable == true) | .databaseId' -- "$TAG")
+          [[ $id =~ ^[0-9]+$ ]]
+          proof="$RUNNER_TEMP/proof"
+          git worktree add -B timestamps "$proof" origin/timestamps
+          tools/timestamp.sh "refs/tags/$TAG" "$proof/releases/$id"
+          cd "$proof"
+          git add "releases/$id/SHA256SUMS" "releases/$id/timestamp.tsr"
+          git diff --cached --quiet && exit 0
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit -m "Timestamp $TAG (release $id)"
+          for attempt in 1 2 3; do
+            if git push origin HEAD:refs/heads/timestamps; then exit 0; fi
+            git pull --rebase origin timestamps
+          done
+          exit 1
