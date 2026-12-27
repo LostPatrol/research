@@ -18,13 +18,27 @@ gh release verify 2026-12-28.1 --repo LostPatrol/research
 
 [FreeTSA](https://freetsa.org/index_en.php) 按 RFC 3161 对文件清单的摘要签发时间戳。清单包含 Git 引用、提交和该版本所有跟踪文件的 SHA-256。另传的 Release 附件由 GitHub 的发布证明覆盖。服务只接收清单摘要和请求参数。
 
-在对应版本的干净工作副本根目录，指定存证目录后运行以下命令。第一步核验签名与清单，第二步核对实际文件，第三步查看签发时间。
+要随发布自动附上独立时间戳，请在推送到 `main` 后用下面的命令发布。需要 Bash、Git、OpenSSL、curl、GNU sha256sum 和已登录的 [GitHub CLI](https://cli.github.com/)。示例中的标签和更新说明可自行替换。
 
 ```sh
+tools/publish.sh 2026-12-28.1 "填写本版更新说明和前一版链接"
+```
+
+脚本核对本地与线上版本，申请并验证时间戳，将 `SHA256SUMS` 与 `timestamp.tsr` 作为附件一并发布。申请或校验失败时停止发布。加上 `--check` 可只走检查流程。直接从网页发布时，GitHub 自动生成签名证明，网页不会调用本地脚本。
+
+## 核验独立时间戳
+
+在对应版本的干净工作副本根目录运行以下命令。下载回执后，先核验签名与清单，再核对实际文件，最后查看签发时间。
+
+```sh
+proof=$(mktemp -d)
+gh release download 2026-12-28.1 --repo LostPatrol/research --dir "$proof" -p SHA256SUMS -p timestamp.tsr
 openssl ts -verify -CAfile tools/freetsa.pem -data "$proof/SHA256SUMS" -in "$proof/timestamp.tsr"
 sha256sum --check --quiet "$proof/SHA256SUMS"
 openssl ts -reply -text -in "$proof/timestamp.tsr"
 ```
+
+[首次整合的独立回执](https://github.com/LostPatrol/research/tree/timestamps/initial) 存放在单独的 `timestamps` 分支，覆盖[初始目录提交](https://github.com/LostPatrol/research/tree/a94aa2be2131c9cea44bf772676a1e0f6af1d1d5)。核验该快照时，先签出该提交，将回执的两个文件下载到同一目录，并让 `proof` 指向此目录。
 
 可从 [FreeTSA 官网](https://freetsa.org/files/cacert.pem) 独立核对根证书。SHA-256 指纹为 `A6:37:9E:7C:EC:C0:5F:AA:3C:BF:07:60:13:D7:45:E3:27:BB:BA:A3:8C:0B:9A:F2:24:69:D4:70:1D:18:AA:BC`。
 
