@@ -2,7 +2,7 @@
 
 控制与数学研究论文。点击标题阅读 PDF，复核材料链接指向同一版本的源文件、计算脚本和证明。
 
-[原始记录与文件校验](HISTORY.md) · [版本发布与存证](PUBLISHING.md) · [Releases](https://github.com/LostPatrol/research/releases)
+[许可范围](LICENSE-SCOPE.md) · [原始记录与文件校验](HISTORY.md) · [版本发布与存证](PUBLISHING.md) · [Releases](https://github.com/LostPatrol/research/releases)
 
 ## 控制 · Control
 
@@ -30,4 +30,4 @@
 | --- | --- | --- |
 | [Algebraicity and finiteness of joint spectral radii for nonnegative matrix pairs](math/joint-spectral-radius.pdf) | — | [源仓库](https://github.com/LostPatrol/joint-spectral-radius-arithmetic/tree/f8693b6c3decbf29c90e5055bfca5cdad4de3a9a) · [历史](HISTORY.md#joint-spectral-radius-arithmetic) |
 
-各篇论文与配套材料沿用[原仓库的许可和版权声明](HISTORY.md)。引用特定版本时，请附上相应的 Release 或固定提交链接。
+论文与附录均保留版权，既有授权继续有效。详见[许可范围](LICENSE-SCOPE.md)和[历史记录](HISTORY.md)。引用特定版本时，请附上相应的 Release 或固定提交链接。
