@@ -1,8 +1,26 @@
-# 版本与存证
+# 引用、版本与存证
 
-同一篇论文有修订时，更新原路径的 PDF 和相应补充材料。在 Release 说明中写明变动、适用条件和前一版链接。形成独立论文时，另建文件并添加目录条目。原仓库的 [历史记录](HISTORY.md) 保留首次整合时的内容。
+## 引用哪一版
 
-## 发布
+| 引用对象 | 推荐链接 |
+| --- | --- |
+| 一篇预印本的特定版本 | [论文目录](README.md)中对应的 Zenodo 版本 DOI，或使用 [BibTeX](CITATIONS.bib) 中同一 DOI 的条目 |
+| 一篇论文的全部版本 | Zenodo 记录的 Versions 栏中的概念 DOI（Concept DOI），它会打开最新版本。参见 [Zenodo 版本说明](https://support.zenodo.org/help/en-gb/1-upload-deposit/97-what-is-doi-versioning) |
+| 原稿、证明或复现代码 | [历史记录](HISTORY.md)中的原始文件链接，或目录中源仓库的固定提交 |
+| 整个论文集的一次快照 | 本仓库的固定提交或对应的 [GitHub Release](https://github.com/LostPatrol/research/releases) |
+
+首批 16 篇中，随机模型预测控制论文的正文和附录在两处完全相同。其余 15 篇在 Zenodo 版补充了 LostPatrol 署名。核对原稿时使用 GitHub 历史记录中的 SHA-256，核对署名版时使用对应的 Zenodo 记录。
+
+## 维护论文目录
+
+1. 每篇论文占一行。控制类放在 `control/`，数学类放在 `math/`。用稳定的英文小写文件名，如 `paper-name.pdf` 和 `paper-name-supplement.pdf`。附录随正文引用，缺项填 `—`。
+2. 从题名、正文和原始提交确认论文身份。一个源仓库可能含多篇论文。复核材料指向对应的固定提交，Zenodo 记录关联相应的原稿和源文件。按[许可范围](LICENSE-SCOPE.md)分别核对论文、附录及代码。
+3. 公开后，打开 `https://doi.org/<版本 DOI>`，核对题名、作者、版本、正文和附录。确认 [DataCite](https://commons.datacite.org/) 登记与论文页面一致，再同步更新目录和 BibTeX。尚无公开版本 DOI 时填 `—`，预留的 DOI 仅供内部核对。
+4. 修订同一篇论文时沿用原路径，检查附录与正文是否匹配。若 GitHub 先行修订，在 DOI 旁标明它对应的旧版。Zenodo 发布新版后更新目录，为新版分配独立的 BibTeX 引用键，旧键仍指向旧版。独立成果另建条目。[历史记录](HISTORY.md)保留首次整合时的内容。
+
+## 发布 GitHub Release
+
+日常目录和引用更新只需提交到 `main`。需要发布整个仓库的快照时，在 Release 说明中写明变动、适用条件和前一版链接。
 
 1. 将论文和目录的修改提交到 `main`。
 2. 在 [Releases](https://github.com/LostPatrol/research/releases/new) 为该提交新建标签，例如 `2026-12-28.1`。需要附加的文件在草稿阶段传好。
@@ -24,7 +42,9 @@ gh release verify 2026-12-28.1 --repo LostPatrol/research
 tools/publish.sh 2026-12-28.1 "填写本版更新说明和前一版链接"
 ```
 
-脚本核对本地与线上版本，申请并验证时间戳，将 `SHA256SUMS` 与 `timestamp.tsr` 作为附件一并发布。申请或校验失败时停止发布。加上 `--check` 可只走检查流程。直接从网页发布时，GitHub 自动生成签名证明。另有 [Actions 工作流](https://github.com/LostPatrol/research/actions/workflows/timestamp.yml) 在发布后获取 FreeTSA 时间戳，将清单和回执保存在 [timestamps 分支](https://github.com/LostPatrol/research/tree/timestamps) 的 `releases/<发布 ID>/` 目录。发布 ID 可用 `gh release view 2026-12-28.1 --json databaseId --jq .databaseId` 查询。若独立时间戳服务暂不可用，可以在工作流页面选择 Run workflow 并填写已发布标签补签。补签时间以实际签发时间为准。
+脚本核对本地与线上版本，申请并验证时间戳，将 `SHA256SUMS` 与 `timestamp.tsr` 作为附件一并发布。申请或校验失败时停止发布。加上 `--check` 仍会向 FreeTSA 申请并核验时间戳，随后退出，不创建标签或 Release。
+
+直接从网页发布时，GitHub 自动生成签名证明。另有 [Actions 工作流](https://github.com/LostPatrol/research/actions/workflows/timestamp.yml) 在发布后获取 FreeTSA 时间戳，将清单和回执保存在 [timestamps 分支](https://github.com/LostPatrol/research/tree/timestamps) 的 `releases/<发布 ID>/` 目录。发布 ID 可用 `gh release view 2026-12-28.1 --json databaseId --jq .databaseId` 查询。若独立时间戳服务暂不可用，可以在工作流页面选择 Run workflow 并填写已发布标签补签。补签时间以实际签发时间为准。
 
 ## 核验独立时间戳
 
